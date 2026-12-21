@@ -5,14 +5,6 @@
 > **Institution:** The NorthCap University (2026–27)  
 > **Supervisor:** Ms. Aarti Yadav  
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Access_Web_App-amber?style=for-the-badge&logo=googlechrome&logoColor=white)](https://ais-pre-uq57otmvovkzcwek3rx6xj-162189590158.asia-northeast1.run.app)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-
 🔗 **Live Web Application:** [https://ais-pre-uq57otmvovkzcwek3rx6xj-162189590158.asia-northeast1.run.app](https://ais-pre-uq57otmvovkzcwek3rx6xj-162189590158.asia-northeast1.run.app)  
 📦 **GitHub Repository:** [https://github.com/harshita-sehrawat/Untrap-AI](https://github.com/harshita-sehrawat/Untrap-AI)
 
@@ -116,22 +108,24 @@ The project follows a modular 4-layer full-stack architecture:
 | `GET` | `/api/audits/:id` | Retrieve a single audit and its sorted `red_flags` |
 | `DELETE` | `/api/audits/:id` | Delete a user-owned audit (`403` if owned by another user) |
 | `POST` | `/api/compare` | Compare two audits side-by-side by risk category and score diff |
-| `GET` | `/api/samples` | Return the 4 built-in benchmark test policies |
+| `GET` | `/api/samples` | Return the 4 built-in synthetic benchmark test policies |
 | `GET` | `/api/stats` | Return aggregate safety score, grade distribution, and top traps |
 
 ---
 
-## 📋 Sample Output Scorecard
+## 📋 Sample Output Scorecard (Synthetic Demo Data)
 
-When evaluating the pre-loaded **ApexStream Entertainment** Terms of Service sample:
+*All built-in benchmark policies are original synthetic sample documents created strictly for academic testing (no third-party copyrighted contracts are redistributed in this repository).*
+
+When evaluating the built-in **ApexStream Entertainment** synthetic Terms of Service sample:
 
 * **Safety Score:** `F (38/100)` — *Hostile / Unacceptable Terms*
-* **Critical Flag:** Mandatory Binding Individual Arbitration (*"YOU AGREE THAT ALL DISPUTES BETWEEN YOU AND APEXSTREAM MUST BE RESOLVED BY BINDING, INDIVIDUAL ARBITRATION. YOU WAIVE YOUR RIGHT TO A JURY TRIAL."*)
-* **Critical Flag:** Class-Action Lawsuit Waiver (*"EACH MAY BRING CLAIMS AGAINST THE OTHER ONLY IN YOUR OR ITS INDIVIDUAL CAPACITY AND NOT AS A PLAINTIFF OR CLASS MEMBER..."*)
-* **High Flag:** Perpetual Commercial Sublicensing of User Content & Stealth Auto-Renewal Without Notice
-* **Medium Flag:** Unilateral Policy Modifications Without Prior Notice
+* **Critical Flag:** Mandatory Binding Individual Arbitration — requires disputes to go through private binding arbitration and waives jury trial rights (`Section 14.1`)
+* **Critical Flag:** Class-Action Lawsuit Waiver — restricts consumers to individual claims and blocks joint lawsuits (`Section 14.4`)
+* **High Flag:** Perpetual Commercial Sublicensing of User Content (`Section 6.2`) & Stealth Auto-Renewal Without Notice (`Section 8.3`)
+* **Medium Flag:** Unilateral Policy Modifications Without Prior Notice (`Section 18`)
 
-### Built-In Quick-Test Benchmark Policies
+### Built-In Quick-Test Synthetic Benchmarks
 1. **ApexStream Unlimited** (`Grade F`) — Binding arbitration, class waiver, covert auto-renewal, IP surrender
 2. **PulseNet Social** (`Grade D`) — Biometric facial scanning, AI training license, ad retargeting
 3. **AuraPulse Smart Health** (`Grade C`) — Health telemetry aggregation with 30-day arbitration opt-out
@@ -139,46 +133,23 @@ When evaluating the pre-loaded **ApexStream Entertainment** Terms of Service sam
 
 ---
 
-## 🚀 Getting Started
+## 🧪 Real Testing & Validation Results
 
-### Prerequisites
-* **Node.js** `v22+` (uses native `node:sqlite`)
-* **Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
+All tests below were executed directly against the running UnTrap AI server and codebase:
 
-### Run Locally
-```bash
-git clone https://github.com/harshita-sehrawat/Untrap-AI.git
-cd Untrap-AI
-npm install
-```
+| Test Case | Endpoint / Command | Observed Result | Status |
+| :--- | :--- | :--- | :---: |
+| User Registration | `POST /api/auth/register` (`student_test@untrap.ai`) | Returned `{"success": true}` with newly created user (`id: 2`) and 64-char hex session token | Passed |
+| Login & Session Check | `POST /api/auth/login` → `GET /api/auth/me` (Bearer token) | Login succeeded and `/api/auth/me` returned matching authenticated email `student_test@untrap.ai` | Passed |
+| Audit Creation & Persistence | `POST /api/audit` (`QuickVideo Test` policy text) | Returned `{"success": true}`, persisted new audit record (`id: 3`) in SQLite | Passed |
+| User-Scoped Data Isolation | `POST /api/audit` (`UserTestApp`) + `GET /api/audits` as user `id: 2` | Saved audit with `user_id: 2`; `GET /api/audits` returned only user `2`'s record (`id: 4`) | Passed |
+| Cross-User Delete Protection | `DELETE /api/audits/1` authenticated as user `id: 2` | Blocked with **HTTP `403`** (`Could not delete audit: Record not found or not owned by current user.`) | Passed |
+| Policy Comparison Matrix | `POST /api/compare` (`auditId1: 1`, `auditId2: 2`) | Initially failed (`ERR_SQLITE_ERROR: no such column: "Critical"`); fixed SQL string literals to single quotes (`'Critical'`, `'High'`, `'Medium'`) in `src/server/db.ts`; retest returned full comparison JSON | Fixed & Passed |
+| Live URL Web Scraping | `scrapeLegalPolicy('https://en.wikipedia.org/wiki/Wikipedia:Privacy_policy')` | Extracted `Service: Wikipedia`, `Document Type: Privacy Policy`, `Word Count: 189` after HTML boilerplate removal | Passed |
+| TypeScript & Production Build | `tsc --noEmit` & `vite build` | Caught `PORT` type mismatch (`string \| 3000`) in `server.ts` and `SQLOutputValue[]` cast errors in `src/server/db.ts`; fixed and re-verified with zero errors | Fixed & Passed |
+| Frontend & Static Asset Serving | `GET /`, logo image, and intro graphic | All returned **HTTP `200`** from the running Express + Vite server | Passed |
 
-Create a `.env` file based on `.env.example`:
-```env
-GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-APP_URL="http://localhost:3000"
-```
-
-Start the full-stack server (Express API + Vite frontend on port `3000`):
-```bash
-npm run dev
-```
-
-### Demo Credentials
-* **Email:** `researcher@untrap.ai`
-* **Password:** `Password123!`  
-*(Or click **1-Click Supervisor / Demo Sign In** inside the Sign In modal.)*
-
----
-
-## 🧪 Testing & Validation
-
-Verified functional checks on the running application:
-* `400 Bad Request` handling for empty/short policy payloads (`< 60` chars) and malformed or blocked URLs.
-* `403 Forbidden` access-control check confirming a registered user cannot delete another user's audit record.
-* `404 Not Found` handling for missing or restricted audit IDs.
-* SQL injection prevention via parameterized `node:sqlite` prepared statements.
-* Fixed SQLite strict double-quote literal bug (`'Critical'`/`'High'`/`'Medium'`) in `/api/compare` sorting and passed `tsc --noEmit` + `vite build`.
-* Live web scraping validation against `https://en.wikipedia.org/wiki/Wikipedia:Privacy_policy` and full-stack `/api/audit` persistence check.
+*Additional built-in guardrails implemented in `server.ts` and `src/server/db.ts`: `400` validation for payloads under 60 characters or malformed/blocked URLs, `404` handling for missing audit IDs, and parameterized prepared statements across all SQLite queries to prevent SQL injection.*
 
 ---
 
@@ -190,14 +161,14 @@ Verified functional checks on the running application:
 ---
 
 ## 📚 References
-* **ToS;DR (Terms of Service; Didn't Read):** [tosdr.org](https://tosdr.org)
-* **Polisis Research:** Harkous et al. (2018), *USENIX Security Symposium*
-* **Google Gemini API Structured Outputs:** [ai.google.dev](https://ai.google.dev)
-* **Node.js SQLite (`node:sqlite`):** [nodejs.org/api/sqlite.html](https://nodejs.org/api/sqlite.html)
-* **Express Documentation:** [expressjs.com](https://expressjs.com)
 
----
+All references below cite publicly accessible documentation and open-access research works without reproducing copyrighted material:
 
-## 📄 License
-
-This project is licensed under the [Apache 2.0 License](https://opensource.org/licenses/Apache-2.0).
+1. **ToS;DR (Terms of Service; Didn't Read)** — Open community project rating online terms and privacy policies. [tosdr.org](https://tosdr.org)
+2. **Harkous, H., Fawaz, K., Lebret, R., Schaub, F., Shin, K. G., & Aberer, K. (2018).** *Polisis: Automated Analysis and Presentation of Privacy Policies Using Deep Learning.* 27th USENIX Security Symposium. Open-access proceeding: [usenix.org/conference/usenixsecurity18/presentation/harkous](https://www.usenix.org/conference/usenixsecurity18/presentation/harkous)
+3. **Google Gemini API Documentation** — Official developer guide for structured JSON outputs and `@google/genai` SDK. [ai.google.dev/gemini-api/docs](https://ai.google.dev/gemini-api/docs)
+4. **Node.js `node:sqlite` Documentation** — Official reference for native `DatabaseSync` and parameterized queries. [nodejs.org/api/sqlite.html](https://nodejs.org/api/sqlite.html)
+5. **Node.js `node:crypto` Documentation** — Official reference for `scryptSync` and `timingSafeEqual`. [nodejs.org/api/crypto.html](https://nodejs.org/api/crypto.html)
+6. **Express Documentation** — Official REST routing and middleware guide. [expressjs.com](https://expressjs.com)
+7. **Cheerio Documentation** — Server-side HTML parsing and DOM sanitization library. [cheerio.js.org](https://cheerio.js.org)
+8. **React Documentation** — Official UI component and hooks reference. [react.dev](https://react.dev)
