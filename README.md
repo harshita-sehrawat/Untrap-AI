@@ -5,7 +5,7 @@
 > **Institution:** The NorthCap University (2026–27)  
 > **Supervisor:** Ms. Aarti Yadav  
 
-🔗 **Live Web Application:** UnTrap-AI(https://untrap-ai-8cmf.vercel.app/)  
+🔗 **Live Web Application:** [UnTrap-AI](https://untrap-ai-8cmf.vercel.app/)  
 
 ---
 
