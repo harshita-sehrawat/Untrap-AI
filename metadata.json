@@ -1,0 +1,6 @@
+{
+  "name": "UnTrap AI - Automated Legal Terms & Privacy Policy Auditor",
+  "description": "Automated audit tool for Terms-of-Service agreements, privacy policies, and digital fine print. Detects hidden clauses, class-action waivers, data reselling, and calculates letter grades with traceable SQLite records.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
